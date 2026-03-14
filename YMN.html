@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AMR</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AMR">
+<meta name="theme-color" content="#c85a00">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f5; --white: #fff; --border: #e8e0d0; --border2: #d4c9b0;
+  --orange: #c85a00; --orange-light: #fff3e8;
+  --dark: #1a1209; --muted: #8a7a60;
+  --green: #1a7a40; --green-bg: #e8f5ee;
+  --red: #c0180c; --red-bg: #fdecea;
+  --yellow: #a07000; --yellow-bg: #fff8e0;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: var(--sans); background: var(--bg); color: var(--dark); min-height: 100vh; padding-bottom: env(safe-area-inset-bottom, 20px); }
+.wrap { max-width: 680px; margin: 0 auto; }
+
+/* TOP NAV */
+.topnav { background: var(--orange); display: flex; }
+.logo { font-family: var(--mono); font-size: 20px; font-weight: 700; color: white; padding: 14px 20px; letter-spacing: 4px; border-right: 1px solid rgba(255,255,255,0.2); }
+.nav-tabs { display: flex; flex: 1; }
+.nav-tab { flex: 1; padding: 14px 8px; text-align: center; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.65); cursor: pointer; border: none; background: none; font-family: var(--sans); border-bottom: 3px solid transparent; }
+.nav-tab.active { color: white; border-bottom-color: white; background: rgba(255,255,255,0.1); }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== HOME ===== */
+.page-header { padding: 20px; border-bottom: 1px solid var(--border); }
+.page-header h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.page-header p { font-size: 13px; color: var(--muted); }
+
+.section { padding: 16px 20px; }
+
+.upload-box { border: 2px dashed var(--border2); border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; position: relative; background: var(--white); transition: all 0.2s; }
+.upload-box:hover { border-color: var(--orange); background: var(--orange-light); }
+.upload-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-box .icon { font-size: 36px; margin-bottom: 8px; }
+.upload-box h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.upload-box p { font-size: 13px; color: var(--muted); }
+.file-badges { display: flex; gap: 5px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+.file-badge { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 2px 8px; font-size: 11px; font-family: var(--mono); color: var(--muted); }
+
+.file-list { margin-top: 10px; }
+.file-row { background: var(--white); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+.file-row .ficon { font-size: 17px; }
+.file-row .fname { font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-row .fsize { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.file-row .fdel { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 19px; padding: 0 2px; }
+.file-row .fdel:hover { color: var(--red); }
+
+.divider { display: flex; align-items: center; gap: 10px; margin: 12px 0; color: var(--muted); font-size: 13px; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+textarea { width: 100%; background: var(--white); border: 1.5px solid var(--border); border-radius: 10px; padding: 13px; color: var(--dark); font-family: var(--sans); font-size: 14px; resize: none; height: 95px; outline: none; transition: border 0.2s; }
+textarea:focus { border-color: var(--orange); }
+textarea::placeholder { color: var(--muted); }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.field-box { background: var(--white); border: 1.5px solid var(--border); border-radius: 10px; padding: 11px; }
+.field-box label { font-size: 11px; color: var(--muted); font-family: var(--mono); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; color: var(--dark); font-size: 13px; cursor: pointer; outline: none; font-family: var(--sans); }
+
+/* Custom fach add box */
+.add-fach-box { margin-top: 10px; background: var(--white); border: 1.5px dashed var(--border2); border-radius: 10px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+.add-fach-box input { flex: 1; border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; font-size: 13px; font-family: var(--sans); outline: none; background: var(--bg); color: var(--dark); }
+.add-fach-box input:focus { border-color: var(--orange); }
+.add-fach-btn { background: var(--orange); color: white; border: none; border-radius: 7px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--sans); white-space: nowrap; }
+.fach-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fach-tag { background: var(--orange-light); border: 1px solid var(--border2); border-radius: 16px; padding: 4px 10px; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+.fach-tag-del { color: var(--red); font-weight: 700; cursor: pointer; font-size: 14px; }
+
+.error-msg { background: var(--red-bg); border: 1px solid #f5c0be; border-radius: 9px; padding: 11px 14px; color: var(--red); font-size: 13px; margin-top: 11px; display: none; }
+
+.big-btn { display: block; width: 100%; margin-top: 14px; padding: 15px; background: var(--orange); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: var(--sans); transition: all 0.2s; }
+.big-btn:hover { background: #a04800; }
+.big-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.outline-btn { display: block; width: 100%; padding: 13px; background: var(--white); color: var(--dark); border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: var(--sans); margin-top: 10px; }
+
+/* History */
+.hist-section { padding: 16px 20px; border-top: 1px solid var(--border); }
+.section-label { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+.hist-row { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; margin-bottom: 7px; display: flex; align-items: center; gap: 10px; }
+.hist-row .hicon { font-size: 17px; }
+.hist-row .hinfo { flex: 1; }
+.hist-row .htopic { font-size: 13px; font-weight: 500; }
+.hist-row .hmeta { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+.hist-row .hpct { font-family: var(--mono); font-size: 14px; font-weight: 700; }
+.hpct.ok { color: var(--green); } .hpct.fail { color: var(--red); }
+
+/* ===== LOADING ===== */
+.loading-center { text-align: center; padding: 70px 20px; }
+.spin-wrap { width: 54px; height: 54px; margin: 0 auto 20px; position: relative; }
+.spin-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--orange); animation: spin 1s linear infinite; }
+.spin-ring:nth-child(2) { inset: 8px; border-top-color: #e8a060; animation-duration: 1.5s; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-center h2 { font-size: 18px; margin-bottom: 6px; }
+.loading-center p { color: var(--muted); font-size: 14px; }
+.steps { margin-top: 22px; text-align: left; max-width: 220px; margin-left: auto; margin-right: auto; }
+.step { display: flex; align-items: center; gap: 9px; padding: 6px 0; font-size: 13px; color: var(--muted); }
+.step.done { color: var(--green); } .step.active { color: var(--dark); }
+.step-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+.step.done .step-dot { background: var(--green); }
+.step.active .step-dot { background: var(--orange); animation: blink 1s infinite; }
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+/* ===== SUMMARY ===== */
+.summary-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+.summary-card .slabel { font-size: 12px; font-family: var(--mono); color: var(--orange); margin-bottom: 9px; text-transform: uppercase; }
+.summary-card p { font-size: 14px; line-height: 1.8; color: #3a3020; }
+
+/* ===== QUIZ ===== */
+.quiz-bar { background: var(--white); border-bottom: 2px solid var(--orange); position: sticky; top: 0; z-index: 20; }
+.quiz-bar-inner { display: flex; align-items: center; padding: 9px 14px; gap: 7px; }
+.qtimer { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--orange); display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--orange); flex-shrink: 0; }
+.qnav { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); background: var(--white); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; flex-shrink: 0; }
+.qnav:hover { border-color: var(--orange); }
+.qletters { display: flex; gap: 5px; flex: 1; justify-content: center; }
+.qlbtn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); background: var(--white); font-family: var(--mono); font-size: 13px; font-weight: 700; cursor: pointer; color: var(--dark); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.qlbtn:active { transform: scale(0.9); }
+.qlbtn.ans-correct { background: var(--green); border-color: var(--green); color: white; }
+.qlbtn.ans-wrong { background: var(--red); border-color: var(--red); color: white; }
+.qlbtn.ans-missed { background: var(--orange); border-color: var(--orange); color: white; }
+.qprogbar { height: 4px; background: var(--border); }
+.qprogfill { height: 100%; background: var(--orange); transition: width 0.4s; }
+.qmeta { display: flex; justify-content: space-between; padding: 5px 14px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+/* Question body */
+.qbody { padding: 18px; }
+.qheader { display: flex; align-items: baseline; gap: 13px; margin-bottom: 14px; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+.qnum { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.qstem { font-size: 15px; font-weight: 500; line-height: 1.5; }
+.qcontext { font-size: 14px; color: #3a3020; margin-bottom: 14px; line-height: 1.65; padding: 11px 13px; background: var(--orange-light); border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; }
+.marks-hint { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-bottom: 9px; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; text-align: center; }
+
+/* Statements */
+.stmt-list { margin-bottom: 18px; }
+.stmt { display: flex; align-items: stretch; background: var(--white); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: all 0.2s; }
+.stmt.s-correct { background: var(--green-bg); border-color: #a0d4b4; }
+.stmt.s-wrong { background: var(--red-bg); border-color: #f5b0aa; }
+.stmt-body { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; flex: 1; }
+.stmt-n { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--orange); flex-shrink: 0; min-width: 18px; padding-top: 1px; }
+.stmt-t { font-size: 14px; line-height: 1.55; flex: 1; }
+.stmt-icon { font-size: 14px; flex-shrink: 0; padding-top: 1px; display: none; }
+.stmt.s-correct .stmt-icon, .stmt.s-wrong .stmt-icon { display: block; }
+/* Mark buttons */
+.stmt-marks { display: flex; flex-direction: column; border-left: 1px solid var(--border); flex-shrink: 0; width: 38px; }
+.mkbtn { flex: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; background: transparent; font-size: 13px; border-bottom: 1px solid var(--border); padding: 0; transition: background 0.15s; }
+.mkbtn:last-child { border-bottom: none; }
+.mkbtn:hover { background: var(--bg); }
+.mkbtn.mk-ok { background: #c8f0d8; }
+.mkbtn.mk-no { background: #fcd0cc; }
+.mkbtn.mk-q  { background: #fff0b8; }
+
+/* Answer options */
+.ans-list { margin-bottom: 18px; }
+.ans-opt { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; background: var(--white); border: 1.5px solid var(--border); border-radius: 9px; margin-bottom: 7px; cursor: pointer; transition: all 0.15s; }
+.ans-opt:active { transform: scale(0.99); }
+.ans-opt.a-correct { border-color: var(--green); background: var(--green-bg); pointer-events: none; }
+.ans-opt.a-wrong { border-color: var(--red); background: var(--red-bg); pointer-events: none; }
+.ans-opt.a-disabled { pointer-events: none; }
+.ans-circle { width: 27px; height: 27px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); }
+.ans-opt.a-correct .ans-circle { background: var(--green); border-color: var(--green); color: white; }
+.ans-opt.a-wrong .ans-circle { background: var(--red); border-color: var(--red); color: white; }
+.ans-txt { font-size: 14px; line-height: 1.5; padding-top: 2px; }
+
+/* Explanation */
+.expl-box { background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 14px; }
+.expl-top { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
+.expl-badge { padding: 5px 13px; border-radius: 20px; font-size: 13px; font-weight: 700; font-family: var(--mono); }
+.expl-badge.ok { background: var(--green-bg); color: var(--green); }
+.expl-badge.fail { background: var(--red-bg); color: var(--red); }
+.expl-sc { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-left: auto; }
+.expl-lbl { font-size: 11px; font-family: var(--mono); color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.4px; }
+.expl-text { font-size: 14px; line-height: 1.7; color: #3a3020; margin-bottom: 13px; }
+.expl-stmts { margin-bottom: 4px; }
+.expl-stmt { display: flex; gap: 9px; padding: 8px 11px; border-radius: 8px; margin-bottom: 5px; font-size: 13px; line-height: 1.5; }
+.expl-stmt.ok { background: var(--green-bg); }
+.expl-stmt.fail { background: var(--red-bg); }
+.expl-stmt-n { font-family: var(--mono); font-weight: 700; flex-shrink: 0; }
+.expl-stmt.ok .expl-stmt-n { color: var(--green); }
+.expl-stmt.fail .expl-stmt-n { color: var(--red); }
+.expl-stmt-r { color: #3a3020; flex: 1; }
+.next-btn { display: block; width: 100%; padding: 14px; background: var(--orange); color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: var(--sans); margin-top: 13px; }
+
+/* ===== RESULTS ===== */
+.results-page { padding: 24px 20px; text-align: center; }
+.arc-wrap { width: 130px; height: 130px; margin: 0 auto 20px; position: relative; }
+.arc-wrap svg { transform: rotate(-90deg); }
+.arc-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.arc-pct { font-family: var(--mono); font-size: 26px; font-weight: 700; }
+.arc-sub { font-size: 11px; color: var(--muted); }
+.res-grade { font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+.res-msg { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+.res-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 22px; }
+.res-box { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 13px; }
+.res-val { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-bottom: 3px; }
+.res-lbl { font-size: 11px; color: var(--muted); }
+.res-box.ok .res-val { color: var(--green); }
+.res-box.fail .res-val { color: var(--red); }
+.res-box.neu .res-val { color: var(--orange); }
+
+/* ===== STATS ===== */
+.stats-page { padding: 0 20px 20px; }
+.period-bar { display: flex; margin: 14px 0; background: var(--white); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.pbtab { flex: 1; padding: 9px 6px; text-align: center; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); border: none; background: none; font-family: var(--sans); border-right: 1px solid var(--border); }
+.pbtab:last-child { border-right: none; }
+.pbtab.active { background: var(--orange); color: white; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+.stat-box { background: var(--white); border: 1px solid var(--border); border-radius: 13px; padding: 15px; }
+.stat-box.full { grid-column: 1 / -1; }
+.stat-val { font-family: var(--mono); font-size: 27px; font-weight: 700; margin-bottom: 4px; color: var(--dark); }
+.stat-lbl { font-size: 12px; color: var(--muted); }
+.stat-box.ok .stat-val { color: var(--green); }
+.stat-box.fail .stat-val { color: var(--red); }
+.stat-box.acc .stat-val { color: var(--orange); }
+.streak-box { background: var(--white); border: 1px solid var(--border); border-radius: 13px; padding: 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; }
+.streak-fire { font-size: 36px; }
+.streak-val { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--orange); }
+.streak-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.chart-box { background: var(--white); border: 1px solid var(--border); border-radius: 13px; padding: 16px; margin-bottom: 12px; }
+.chart-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 13px; text-transform: uppercase; }
+.barchart { display: flex; align-items: flex-end; gap: 5px; height: 100px; }
+.bcol { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bwrap { width: 100%; background: var(--bg); border: 1px solid var(--border); border-bottom: none; border-radius: 4px 4px 0 0; height: 72px; display: flex; align-items: flex-end; }
+.bfill { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.8s ease; min-height: 2px; }
+.blbl { font-size: 10px; color: var(--muted); font-family: var(--mono); }
+.bval { font-size: 10px; color: var(--dark); font-family: var(--mono); }
+.fach-box { background: var(--white); border: 1px solid var(--border); border-radius: 13px; padding: 16px; margin-bottom: 12px; }
+.fach-box h3 { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 13px; text-transform: uppercase; }
+.frow { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.fname { font-size: 13px; font-weight: 500; min-width: 90px; }
+.fbarw { flex: 1; height: 7px; background: var(--bg); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.fbarf { height: 100%; border-radius: 4px; transition: width 0.8s; }
+.fpct { font-family: var(--mono); font-size: 12px; color: var(--muted); min-width: 33px; text-align: right; }
+.no-data { text-align: center; padding: 48px 20px; color: var(--muted); }
+.no-data-icon { font-size: 44px; margin-bottom: 12px; }
+.no-data h3 { font-size: 16px; color: var(--dark); margin-bottom: 5px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--dark); color: white; border-radius: 10px; padding: 11px 18px; font-size: 14px; z-index: 999; transition: transform 0.3s; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="logo">AMR</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" id="tab-quiz" onclick="goTo('home')">Quiz</button>
+    <button class="nav-tab" id="tab-stats" onclick="goTo('stats')">Statistik</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <div class="page-header">
+    <h1>Stex-Format Quiz</h1>
+    <p>Lade Notizen, PDFs oder Fotos hoch — KI erstellt echte Stex-Fragen</p>
+  </div>
+  <div class="section">
+    <div class="upload-box" id="dropzone">
+      <input type="file" id="fileinput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" multiple>
+      <div class="icon">📎</div>
+      <h3>Dateien hier ablegen</h3>
+      <p>oder tippen zum Auswählen</p>
+      <div class="file-badges">
+        <span class="file-badge">PDF</span>
+        <span class="file-badge">JPG</span>
+        <span class="file-badge">PNG</span>
+        <span class="file-badge">TXT</span>
+        <span class="file-badge" style="color:var(--orange)">max 32MB</span>
+      </div>
+    </div>
+    <div class="file-list" id="filelist"></div>
+    <div class="divider">oder Text eingeben</div>
+    <textarea id="textinput" placeholder="Notizen oder Lernstoff hier einfügen..."></textarea>
+    <div class="row2">
+      <div class="field-box">
+        <label>Fach</label>
+        <select id="selfach">
+          <option value="Chemie">Chemie</option>
+          <option value="Bio">Bio</option>
+          <option value="AFL">AFL</option>
+          <option value="Physik">Physik</option>
+          <option value="Physiologie">Physiologie</option>
+        </select>
+      </div>
+      <div class="field-box">
+        <label>Anzahl Fragen</label>
+        <select id="selcount">
+          <option value="3">3 Fragen</option>
+          <option value="5" selected>5 Fragen</option>
+          <option value="10">10 Fragen</option>
+          <option value="15">15 Fragen</option>
+        </select>
+      </div>
+    </div>
+    <!-- Add custom fach -->
+    <div class="add-fach-box">
+      <span style="font-size:18px">➕</span>
+      <input type="text" id="newfach" placeholder="Eigenes Fach hinzufügen..." maxlength="30" onkeydown="if(event.key==='Enter')addFach()">
+      <button class="add-fach-btn" onclick="addFach()">OK</button>
+    </div>
+    <div class="fach-tags" id="fachtags"></div>
+    <div class="error-msg" id="errmsg"></div>
+    <button class="big-btn" onclick="generate()">✨ Quiz generieren</button>
+  </div>
+  <div id="histsec" style="display:none">
+    <div class="hist-section">
+      <div class="section-label">Letzte Quizze</div>
+      <div id="histlist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="screen" id="screen-loading">
+  <div class="loading-center">
+    <div class="spin-wrap"><div class="spin-ring"></div><div class="spin-ring"></div></div>
+    <h2>KI analysiert Lernstoff...</h2>
+    <p>Einen Moment bitte</p>
+    <div class="steps">
+      <div class="step active" id="step1"><div class="step-dot"></div>Inhalt analysieren</div>
+      <div class="step" id="step2"><div class="step-dot"></div>Themen erkennen</div>
+      <div class="step" id="step3"><div class="step-dot"></div>Fragen generieren</div>
+      <div class="step" id="step4"><div class="step-dot"></div>Erklärungen erstellen</div>
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="screen-summary">
+  <div class="section">
+    <div class="summary-card">
+      <div class="slabel">Zusammenfassung</div>
+      <p id="sumtext"></p>
+    </div>
+    <button class="big-btn" onclick="startQuiz()">📝 Quiz starten</button>
+    <button class="outline-btn" onclick="show('home')">← Zurück</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-bar">
+    <div class="quiz-bar-inner">
+      <div class="qtimer" id="qtimer">0:00</div>
+      <button class="qnav" onclick="prevQ()">◀</button>
+      <div class="qletters" id="qletters"></div>
+      <button class="qnav" onclick="nextQ()">▶</button>
+    </div>
+    <div class="qprogbar"><div class="qprogfill" id="qprog"></div></div>
+    <div class="qmeta"><span id="qml"></span><span id="qmm"></span><span id="qmr"></span></div>
+  </div>
+  <div class="qbody" id="qbody"></div>
+</div>
+
+<!-- RESULTS -->
+<div class="screen" id="screen-results">
+  <div class="results-page">
+    <div class="arc-wrap">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="55" fill="none" stroke="#e8e0d0" stroke-width="10"/>
+        <circle cx="65" cy="65" r="55" fill="none" stroke="#c85a00" stroke-width="10"
+          stroke-dasharray="345" id="rcarc" stroke-dashoffset="345" stroke-linecap="round"
+          style="transition:stroke-dashoffset 1.5s ease"/>
+      </svg>
+      <div class="arc-text"><div class="arc-pct" id="rcpct">0%</div><div class="arc-sub">Richtig</div></div>
+    </div>
+    <div class="res-grade" id="rcgrade"></div>
+    <div class="res-msg" id="rcmsg"></div>
+    <div class="res-grid">
+      <div class="res-box ok"><div class="res-val" id="rcok">0</div><div class="res-lbl">Richtig</div></div>
+      <div class="res-box fail"><div class="res-val" id="rcfail">0</div><div class="res-lbl">Falsch</div></div>
+      <div class="res-box neu"><div class="res-val" id="rctot">0</div><div class="res-lbl">Gesamt</div></div>
+    </div>
+    <button class="big-btn" onclick="startQuiz()">🔄 Nochmal</button>
+    <button class="outline-btn" onclick="goTo('home')">← Neues Thema</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="screen" id="screen-stats">
+  <div class="stats-page">
+    <div class="period-bar">
+      <button class="pbtab active" onclick="setPeriod('today')">Heute</button>
+      <button class="pbtab" onclick="setPeriod('week')">Woche</button>
+      <button class="pbtab" onclick="setPeriod('month')">Monat</button>
+      <button class="pbtab" onclick="setPeriod('all')">Gesamt</button>
+    </div>
+    <div id="statscontent"></div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+const API = "https://api.anthropic.com/v1/messages";
+let files = [], questions = [], curQ = 0, score = 0;
+let answered = [], answers = [], marks = [];
+let timerSec = 0, timerIv = null, period = 'today';
+let customFachs = [];
+
+function getHist(){ try{ return JSON.parse(localStorage.getItem('amr5')||'[]') }catch(e){ return [] } }
+function saveHist(h){ try{ localStorage.setItem('amr5', JSON.stringify(h)) }catch(e){} }
+
+// ─── SCREEN HELPERS ──────────────────────────────────────
+function show(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+}
+function goTo(dest){
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(dest==='home'?'tab-quiz':'tab-stats').classList.add('active');
+  if(dest==='stats'){ show('stats'); renderStats(); }
+  else show('home');
+}
+
+// ─── FILE UPLOAD ─────────────────────────────────────────
+const dz = document.getElementById('dropzone');
+const fi = document.getElementById('fileinput');
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.style.borderColor='var(--orange)'; });
+dz.addEventListener('dragleave', ()=>{ dz.style.borderColor=''; });
+dz.addEventListener('drop', e=>{ e.preventDefault(); dz.style.borderColor=''; addFiles([...e.dataTransfer.files]); });
+fi.addEventListener('change', ()=>{ addFiles([...fi.files]); fi.value=''; });
+
+function addFiles(list){
+  list.forEach(f=>{
+    if(files.find(u=>u.name===f.name)) return;
+    if(f.size > 32*1024*1024){ toast('Zu groß (max 32MB): '+f.name); return; }
+    files.push(f);
+  });
+  renderFiles();
+}
+function renderFiles(){
+  const icons = {PDF:'📄',PNG:'🖼️',JPG:'🖼️',JPEG:'🖼️',WEBP:'🖼️',TXT:'📝'};
+  document.getElementById('filelist').innerHTML = files.map((f,i)=>{
+    const ext = f.name.split('.').pop().toUpperCase();
+    const sz = f.size>1024*1024 ? (f.size/1024/1024).toFixed(1)+'MB' : Math.round(f.size/1024)+'KB';
+    return `<div class="file-row">
+      <span class="ficon">${icons[ext]||'📎'}</span>
+      <span class="fname">${f.name}</span>
+      <span class="fsize">${sz}</span>
+      <button class="fdel" onclick="delFile(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+function delFile(i){ files.splice(i,1); renderFiles(); }
+
+async function toB64(f){
+  return new Promise((r,j)=>{
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const result = rd.result;
+        if(typeof result === 'string'){
+          const b64 = result.includes(',') ? result.split(',')[1] : result;
+          r(b64);
+        } else {
+          // ArrayBuffer fallback
+          const bytes = new Uint8Array(result);
+          let bin='';
+          for(let i=0;i<bytes.byteLength;i++) bin+=String.fromCharCode(bytes[i]);
+          r(btoa(bin));
+        }
+      }catch(e){ j(e); }
+    };
+    rd.onerror=(e)=>j(new Error('Datei konnte nicht gelesen werden: '+f.name));
+    rd.readAsDataURL(f);
+  });
+}
+async function toTxt(f){ return new Promise((r,j)=>{ const rd=new FileReader(); rd.onload=()=>r(rd.result); rd.onerror=j; rd.readAsText(f); }); }
+
+// ─── CUSTOM FACH ─────────────────────────────────────────
+function addFach(){
+  const inp = document.getElementById('newfach');
+  const val = inp.value.trim();
+  if(!val) return;
+  const sel = document.getElementById('selfach');
+  if(![...sel.options].find(o=>o.value===val)){
+    const opt = document.createElement('option');
+    opt.value = val; opt.textContent = val;
+    sel.appendChild(opt);
+    customFachs.push(val);
+  }
+  sel.value = val;
+  inp.value = '';
+  renderFachTags();
+  toast('Fach "'+val+'" hinzugefügt!');
+}
+function delFach(val){
+  const sel = document.getElementById('selfach');
+  const opt = [...sel.options].find(o=>o.value===val);
+  if(opt) sel.removeChild(opt);
+  customFachs = customFachs.filter(f=>f!==val);
+  if(!sel.value) sel.value='Chemie';
+  renderFachTags();
+}
+function renderFachTags(){
+  document.getElementById('fachtags').innerHTML = customFachs.map(v=>
+    `<div class="fach-tag">${v}<span class="fach-tag-del" onclick="delFach('${v}')">×</span></div>`
+  ).join('');
+}
+
+// ─── LOADING STEPS ───────────────────────────────────────
+function resetSteps(){
+  [1,2,3,4].forEach(n=>{ const el=document.getElementById('step'+n); el.className='step'; });
+  document.getElementById('step1').classList.add('active');
+}
+function animSteps(){
+  let i=1;
+  const iv=setInterval(()=>{
+    document.getElementById('step'+i).classList.remove('active');
+    document.getElementById('step'+i).classList.add('done');
+    i++;
+    if(i<=4) document.getElementById('step'+i).classList.add('active');
+    else clearInterval(iv);
+  },1200);
+}
+
+// ─── GENERATE ────────────────────────────────────────────
+async function generate(){
+  const text = document.getElementById('textinput').value.trim();
+  const fach = document.getElementById('selfach').value;
+  const count = document.getElementById('selcount').value;
+  const err = document.getElementById('errmsg');
+  err.style.display='none';
+  if(!text && files.length===0){
+    err.textContent='Bitte Text eingeben oder Datei hochladen.';
+    err.style.display='block'; return;
+  }
+  resetSteps(); show('loading'); animSteps();
+  try{
+    const content = [];
+    for(const f of files){
+      try{
+        const ext = f.name.split('.').pop().toLowerCase();
+        toast('Lade: '+f.name.substring(0,20)+'...');
+        if(['png','jpg','jpeg','webp'].includes(ext)){
+          const b64 = await toB64(f);
+          const mt = ext==='jpg'?'image/jpeg':'image/'+ext;
+          content.push({type:'image',source:{type:'base64',media_type:mt,data:b64}});
+        } else if(ext==='pdf'){
+          const b64 = await toB64(f);
+          content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}});
+        } else if(ext==='txt'){
+          const txt = await toTxt(f);
+          content.push({type:'text',text:'Dateiinhalt:\n'+txt});
+        }
+      }catch(fileErr){
+        console.warn('Datei übersprungen:', f.name, fileErr);
+        toast('⚠️ '+f.name+' übersprungen');
+      }
+    }
+    if(text) content.push({type:'text',text:'Lernstoff:\n'+text});
+
+    const prompt = `Du bist Experte für das Pharmazie Staatsexamen (Stex) Deutschland.
+Analysiere den Lernstoff und erstelle:
+1. Kurze Zusammenfassung (3-4 Sätze).
+2. Genau ${count} Fragen im ECHTEN Stex-Format:
+- Fragestellung (z.B. "Welche Aussagen treffen zu?")
+- Optional kurzen Kontext/Einleitung
+- Genau 4 nummerierte Aussagen (1,2,3,4)
+- Genau 5 Antwortoptionen A-E als Kombinationen z.B.: A=nur 1, B=nur 4, C=nur 1 und 3, D=nur 1,3 und 4, E=nur 2,3 und 4
+- Genau EINE richtige Antwort (A,B,C,D oder E)
+
+Antworte NUR mit gültigem JSON (kein Markdown, kein Text davor/danach):
+{"summary":"...","questions":[{"id":1,"fach":"${fach}","stem":"Welche Aussagen treffen zu?","context":"","statements":[{"num":1,"text":"..."},{"num":2,"text":"..."},{"num":3,"text":"..."},{"num":4,"text":"..."}],"options":{"A":"nur 1","B":"nur 4","C":"nur 1 und 3","D":"nur 1, 3 und 4","E":"nur 2, 3 und 4"},"correct_option":"D","correct_statements":[1,3,4],"explanation":"...","statement_explanations":[{"num":1,"correct":true,"reason":"..."},{"num":2,"correct":false,"reason":"..."},{"num":3,"correct":true,"reason":"..."},{"num":4,"correct":true,"reason":"..."}]}]}`;
+
+    content.push({type:'text',text:prompt});
+
+    const res = await fetch(API,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:8000,messages:[{role:'user',content}]})
+    });
+    if(!res.ok){ const e=await res.json(); throw new Error(e.error?.message||'API Fehler '+res.status); }
+    const data = await res.json();
+    const raw = data.content[0].text;
+    const m = raw.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error('KI-Antwort konnte nicht gelesen werden');
+    const parsed = JSON.parse(m[0]);
+    questions = parsed.questions;
+    document.getElementById('sumtext').textContent = parsed.summary;
+    setTimeout(()=>show('summary'), 4900);
+  } catch(e){
+    show('home');
+    const err2 = document.getElementById('errmsg');
+    err2.textContent='Fehler: '+e.message;
+    err2.style.display='block';
+  }
+}
+
+// ─── QUIZ ────────────────────────────────────────────────
+function startQuiz(){
+  curQ=0; score=0;
+  answered = Array(questions.length).fill(false);
+  answers  = Array(questions.length).fill(null);
+  marks    = questions.map(()=>({}));
+  timerSec=0; clearInterval(timerIv);
+  timerIv=setInterval(()=>{
+    timerSec++;
+    const m=Math.floor(timerSec/60), s=timerSec%60;
+    document.getElementById('qtimer').textContent=m+':'+(s<10?'0':'')+s;
+  },1000);
+  show('quiz');
+  renderQ();
+}
+
+function renderLetters(){
+  const el = document.getElementById('qletters');
+  el.innerHTML='';
+  ['A','B','C','D','E'].forEach(l=>{
+    const btn = document.createElement('button');
+    btn.className='qlbtn'; btn.textContent=l; btn.id='qlbtn-'+l;
+    if(answered[curQ]){
+      const c = questions[curQ].correct_option;
+      if(l===c) btn.classList.add('ans-correct');
+      else if(l===answers[curQ]) btn.classList.add('ans-wrong');
+    }
+    // ONE TAP = immediate answer
+    btn.onclick = ()=>tapAnswer(l);
+    el.appendChild(btn);
+  });
+}
+
+function renderQ(){
+  const q = questions[curQ];
+  const fach = document.getElementById('selfach').value;
+  document.getElementById('qml').textContent = '2024 · '+fach;
+  document.getElementById('qmm').textContent = q.fach||fach;
+  document.getElementById('qmr').textContent = (curQ+1)+'/'+questions.length;
+  document.getElementById('qprog').style.width = (curQ/questions.length*100)+'%';
+  renderLetters();
+
+  const body = document.getElementById('qbody');
+  body.innerHTML='';
+
+  // Header
+  const hdr = document.createElement('div'); hdr.className='qheader';
+  hdr.innerHTML=`<div class="qnum">${(curQ+1)*10+61}</div><div class="qstem">${q.stem}</div>`;
+  body.appendChild(hdr);
+
+  // Context
+  if(q.context){
+    const ctx=document.createElement('div'); ctx.className='qcontext'; ctx.textContent=q.context;
+    body.appendChild(ctx);
+  }
+
+  // Marks hint (only before answering)
+  if(!answered[curQ]){
+    const hint=document.createElement('div'); hint.className='marks-hint';
+    hint.textContent='Markiere jede Aussage → ✓ richtig  ✗ falsch  ? unsicher';
+    body.appendChild(hint);
+  }
+
+  // Statements
+  const stlist=document.createElement('div'); stlist.className='stmt-list';
+  q.statements.forEach(s=>{
+    const div=document.createElement('div'); div.className='stmt'; div.id='stmt-'+s.num;
+    if(answered[curQ]){
+      const ok = q.correct_statements.includes(s.num);
+      div.classList.add(ok?'s-correct':'s-wrong');
+      div.innerHTML=`<div class="stmt-body">
+        <div class="stmt-n">${s.num}.</div>
+        <div class="stmt-t">${s.text}</div>
+        <div class="stmt-icon">${ok?'✓':'✗'}</div>
+      </div>`;
+    } else {
+      const mk = marks[curQ][s.num]||null;
+      div.innerHTML=`<div class="stmt-body">
+        <div class="stmt-n">${s.num}.</div>
+        <div class="stmt-t">${s.text}</div>
+      </div>
+      <div class="stmt-marks">
+        <button class="mkbtn${mk==='ok'?' mk-ok':''}" onclick="setMark(${s.num},'ok')">✓</button>
+        <button class="mkbtn${mk==='no'?' mk-no':''}" onclick="setMark(${s.num},'no')">✗</button>
+        <button class="mkbtn${mk==='q'?' mk-q':''}"  onclick="setMark(${s.num},'q')">?</button>
+      </div>`;
+    }
+    stlist.appendChild(div);
+  });
+  body.appendChild(stlist);
+
+  // Answer options
+  const alist=document.createElement('div'); alist.className='ans-list';
+  ['A','B','C','D','E'].forEach(l=>{
+    const div=document.createElement('div'); div.className='ans-opt'; div.id='aopt-'+l;
+    div.innerHTML=`<div class="ans-circle">${l}</div><div class="ans-txt">(${l})\u00a0\u00a0${q.options[l]}</div>`;
+    if(answered[curQ]){
+      div.classList.add('a-disabled');
+      if(l===q.correct_option) div.classList.add('a-correct');
+      else if(l===answers[curQ]) div.classList.add('a-wrong');
+    } else {
+      div.onclick=()=>tapAnswer(l);
+    }
+    alist.appendChild(div);
+  });
+  body.appendChild(alist);
+
+  // Explanation if answered
+  if(answered[curQ]) renderExpl(body,q);
+}
+
+// ONE TAP → instant result
+function tapAnswer(l){
+  if(answered[curQ]) return;
+  answers[curQ]=l; answered[curQ]=true;
+  if(l===questions[curQ].correct_option) score++;
+  renderQ();
+  window.scrollTo(0,0);
+}
+
+function setMark(num,type){
+  if(answered[curQ]) return;
+  marks[curQ][num] = marks[curQ][num]===type ? null : type;
+  // update just the buttons without full re-render
+  const stmt=document.getElementById('stmt-'+num);
+  if(!stmt) return;
+  const btns=stmt.querySelectorAll('.mkbtn');
+  const types=['ok','no','q'];
+  btns.forEach((b,i)=>{
+    b.className='mkbtn'+(marks[curQ][num]===types[i]?' mk-'+types[i]:'');
+  });
+}
+
+function renderExpl(body,q){
+  const ok = answers[curQ]===q.correct_option;
+  const box=document.createElement('div'); box.className='expl-box';
+  const stmtRows=(q.statement_explanations||[]).map(se=>
+    `<div class="expl-stmt ${se.correct?'ok':'fail'}">
+      <div class="expl-stmt-n">${se.num}. ${se.correct?'✓':'✗'}</div>
+      <div class="expl-stmt-r">${se.reason}</div>
+    </div>`
+  ).join('');
+  box.innerHTML=`
+    <div class="expl-top">
+      <div class="expl-badge ${ok?'ok':'fail'}">${ok?'✓ Richtig':'✗ Falsch — Richtig: '+q.correct_option}</div>
+      <div class="expl-sc">${score}/${answered.filter(Boolean).length} ✓</div>
+    </div>
+    <div class="expl-lbl">Erklärung</div>
+    <div class="expl-text">${q.explanation}</div>
+    <div class="expl-lbl">Aussagen im Detail</div>
+    <div class="expl-stmts">${stmtRows}</div>`;
+  const nb=document.createElement('button'); nb.className='next-btn';
+  nb.textContent = curQ<questions.length-1 ? 'Nächste Frage →' : 'Ergebnis 🏁';
+  nb.onclick=()=>{
+    if(curQ<questions.length-1){ curQ++; renderQ(); window.scrollTo(0,0); }
+    else showResults();
+  };
+  box.appendChild(nb);
+  body.appendChild(box);
+}
+
+function prevQ(){ if(curQ>0){ curQ--; renderQ(); window.scrollTo(0,0); } }
+function nextQ(){
+  if(curQ<questions.length-1){ curQ++; renderQ(); window.scrollTo(0,0); }
+  else if(answered.every(a=>a)) showResults();
+}
+
+// ─── RESULTS ─────────────────────────────────────────────
+function showResults(){
+  clearInterval(timerIv);
+  show('results');
+  const tot=questions.length, pct=Math.round(score/tot*100);
+  const circ=2*Math.PI*55, off=circ-(pct/100)*circ;
+  document.getElementById('rcpct').textContent=pct+'%';
+  document.getElementById('rcok').textContent=score;
+  document.getElementById('rcfail').textContent=tot-score;
+  document.getElementById('rctot').textContent=tot;
+  setTimeout(()=>{
+    document.getElementById('rcarc').style.strokeDashoffset=off;
+    document.getElementById('rcarc').style.stroke=pct>=80?'#1a7a40':pct>=60?'#a07000':'#c0180c';
+  },100);
+  const grades=[[90,'🏆 Ausgezeichnet!','Du beherrschst das Thema sehr gut.'],[75,'🎯 Sehr gut!','Starke Leistung!'],[60,'👍 Gut!','Noch etwas Wiederholung nötig.'],[40,'📚 Weiter üben','Nochmal durcharbeiten.'],[0,'💪 Nicht aufgeben!','Du schaffst das!']];
+  const [,g,m]=grades.find(([min])=>pct>=min);
+  document.getElementById('rcgrade').textContent=g;
+  document.getElementById('rcmsg').textContent=m;
+  const fach=document.getElementById('selfach').value, now=new Date();
+  const entry={fach,score,total:tot,pct,date:now.toISOString().slice(0,10),label:now.toLocaleDateString('de-DE'),ts:now.getTime(),week:weekNum(now),month:now.getMonth()+1,year:now.getFullYear()};
+  const hist=getHist(); hist.unshift(entry); if(hist.length>50)hist.pop(); saveHist(hist);
+  renderHistList();
+}
+
+// ─── STATS ───────────────────────────────────────────────
+function weekNum(d){
+  const dt=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const dn=dt.getUTCDay()||7; dt.setUTCDate(dt.getUTCDate()+4-dn);
+  const ys=new Date(Date.UTC(dt.getUTCFullYear(),0,1));
+  return Math.ceil((((dt-ys)/86400000)+1)/7);
+}
+function filterPeriod(hist,p){
+  const now=new Date(), today=now.toISOString().slice(0,10);
+  if(p==='today') return hist.filter(h=>h.date===today);
+  if(p==='week')  return hist.filter(h=>h.week===weekNum(now)&&h.year===now.getFullYear());
+  if(p==='month') return hist.filter(h=>h.month===now.getMonth()+1&&h.year===now.getFullYear());
+  return hist;
+}
+function setPeriod(p){
+  period=p;
+  document.querySelectorAll('.pbtab').forEach((t,i)=>t.classList.toggle('active',['today','week','month','all'][i]===p));
+  renderStats();
+}
+function calcStreak(hist){
+  if(!hist.length) return 0;
+  const days=[...new Set(hist.map(h=>h.date))].sort().reverse();
+  const today=new Date().toISOString().slice(0,10);
+  if(days[0]!==today) return 0;
+  let s=1;
+  for(let i=1;i<days.length;i++){
+    if(Math.round((new Date(days[i-1])-new Date(days[i]))/86400000)===1) s++;
+    else break;
+  }
+  return s;
+}
+function last7(hist){
+  return Array.from({length:7},(_,i)=>{
+    const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const ds=d.toISOString().slice(0,10);
+    const dh=hist.filter(h=>h.date===ds);
+    const total=dh.reduce((a,b)=>a+b.total,0);
+    const correct=dh.reduce((a,b)=>a+b.score,0);
+    const labels=['Mo','Di','Mi','Do','Fr','Sa','So'];
+    return{label:labels[d.getDay()===0?6:d.getDay()-1],total,pct:total?Math.round(correct/total*100):0};
+  });
+}
+function renderStats(){
+  const hist=getHist(), filt=filterPeriod(hist,period), el=document.getElementById('statscontent');
+  if(!hist.length){
+    el.innerHTML='<div class="no-data"><div class="no-data-icon">📊</div><h3>Noch keine Daten</h3><p>Starte dein erstes Quiz!</p></div>';
+    return;
+  }
+  if(!filt.length){
+    el.innerHTML='<div class="no-data"><div class="no-data-icon">📭</div><h3>Keine Daten für diesen Zeitraum</h3><p>Mach ein Quiz!</p></div>';
+    return;
+  }
+  const tQ=filt.length, tF=filt.reduce((a,b)=>a+b.total,0), tR=filt.reduce((a,b)=>a+b.score,0);
+  const tW=tF-tR, avg=Math.round(tR/tF*100), streak=calcStreak(hist);
+  const fachMap={};
+  filt.forEach(h=>{ if(!fachMap[h.fach])fachMap[h.fach]={c:0,t:0}; fachMap[h.fach].c+=h.score; fachMap[h.fach].t+=h.total; });
+  const bar=last7(hist);
+  const maxV=Math.max(...bar.map(d=>d.total),1);
+  el.innerHTML='';
+
+  // Big stats
+  const grid=document.createElement('div'); grid.className='stat-grid';
+  grid.innerHTML=`
+    <div class="stat-box acc"><div class="stat-val">${tQ}</div><div class="stat-lbl">Quizze gemacht</div></div>
+    <div class="stat-box"><div class="stat-val">${tF}</div><div class="stat-lbl">Fragen gesamt</div></div>
+    <div class="stat-box ok"><div class="stat-val">${tR}</div><div class="stat-lbl">Richtig</div></div>
+    <div class="stat-box fail"><div class="stat-val">${tW}</div><div class="stat-lbl">Falsch</div></div>
+    <div class="stat-box full">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+        <div>
+          <div class="stat-val" style="color:${avg>=60?'var(--green)':'var(--red)'}">${avg}%</div>
+          <div class="stat-lbl">Ø Ergebnis</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:13px;color:var(--muted)">${tR}/${tF}</div>
+      </div>
+      <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;border:1px solid var(--border)">
+        <div style="height:100%;width:${avg}%;background:${avg>=60?'var(--green)':'var(--red)'};border-radius:4px;transition:width .8s"></div>
+      </div>
+    </div>`;
+  el.appendChild(grid);
+
+  // Streak
+  const sbox=document.createElement('div'); sbox.className='streak-box';
+  sbox.innerHTML=`<div class="streak-fire">🔥</div><div><div class="streak-val">${streak} Tag${streak!==1?'e':''}</div><div class="streak-lbl">Lern-Streak in Folge</div></div>`;
+  el.appendChild(sbox);
+
+  // Bar chart
+  const cbox=document.createElement('div'); cbox.className='chart-box';
+  cbox.innerHTML=`<div class="chart-lbl">Fragen pro Tag (letzte 7 Tage)</div>
+    <div class="barchart">${bar.map(d=>`
+      <div class="bcol">
+        <div class="bval">${d.total||''}</div>
+        <div class="bwrap"><div class="bfill" style="height:${Math.round(d.total/maxV*70)}px;background:${d.pct>=60?'var(--green)':'var(--orange)'}"></div></div>
+        <div class="blbl">${d.label}</div>
+      </div>`).join('')}
+    </div>`;
+  el.appendChild(cbox);
+
+  // Fach breakdown
+  if(Object.keys(fachMap).length){
+    const fbox=document.createElement('div'); fbox.className='fach-box';
+    fbox.innerHTML=`<h3>Nach Fach</h3>`+Object.entries(fachMap).map(([f,d])=>{
+      const p=Math.round(d.c/d.t*100);
+      return`<div class="frow">
+        <div class="fname">${f}</div>
+        <div class="fbarw"><div class="fbarf" style="width:${p}%;background:${p>=60?'var(--green)':'var(--red)'}"></div></div>
+        <div class="fpct">${p}%</div>
+      </div>`;
+    }).join('');
+    el.appendChild(fbox);
+  }
+
+  // History list
+  const hbox=document.createElement('div'); hbox.className='hist-section';
+  hbox.innerHTML=`<div class="section-label">Letzte Quizze</div>`+
+    filt.slice(0,10).map(h=>`
+      <div class="hist-row">
+        <span class="hicon">📋</span>
+        <div class="hinfo"><div class="htopic">${h.fach}</div><div class="hmeta">${h.label} · ${h.total} Fragen</div></div>
+        <span class="hpct ${h.pct>=60?'ok':'fail'}">${h.pct}%</span>
+      </div>`).join('');
+  el.appendChild(hbox);
+}
+
+function renderHistList(){
+  const hist=getHist();
+  const sec=document.getElementById('histsec');
+  const list=document.getElementById('histlist');
+  if(!hist.length){ sec.style.display='none'; return; }
+  sec.style.display='block';
+  list.innerHTML=hist.slice(0,5).map(h=>`
+    <div class="hist-row">
+      <span class="hicon">📋</span>
+      <div class="hinfo"><div class="htopic">${h.fach}</div><div class="hmeta">${h.label} · ${h.total} Fragen</div></div>
+      <span class="hpct ${h.pct>=60?'ok':'fail'}">${h.pct}%</span>
+    </div>`).join('');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── INIT ────────────────────────────────────────────────
+renderHistList();
+</script>
+</body>
+</html>
